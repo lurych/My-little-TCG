@@ -1,0 +1,144 @@
+# DEVELOPMENT REQUEST: INTERACTIVE BEGINNER TUTORIAL BATTLE MODE
+
+I want you to develop a fully interactive **Beginner Tutorial Battle Mode** for this game.
+
+The goal is to teach brand-new players how to play by guiding them through an actual beginner-level battle, step by step, using a 2D point-and-click gameplay experience.
+
+Do not make this a slideshow, video, or text-only tutorial. Players must physically click buttons, select cards, choose actions, and complete battle steps themselves.
+
+## 1. Use the Player's Existing Account Deck
+
+This is extremely important.
+
+When a player creates an account, they select a specific starting deck. The tutorial must automatically retrieve and use the deck that the player selected during account creation.
+
+Requirements:
+- Retrieve the player's actual selected deck from their account data.
+- Use the actual cards, abilities, characters, stats, and resources available in that deck.
+- Do not replace the player's deck with a generic tutorial deck.
+- Do not randomly generate cards that the player does not own.
+- Adjust tutorial instructions to match the actual cards available.
+- If different starting decks have different mechanics, make the tutorial adapt to those differences.
+
+The player should finish the tutorial understanding how to use the deck they will actually be playing with.
+
+## 2. Create a 2D Interactive Battle Environment
+
+Build a beginner-friendly 2D battle scene.
+
+The screen should display:
+- The player's character or battle avatar.
+- The opponent or tutorial enemy.
+- The player's available cards.
+- Player health and opponent health.
+- Available energy, mana, action points, or whatever resource the game already uses.
+- The battle action buttons.
+- A visible turn indicator.
+- A tutorial instruction panel.
+
+Use the game's existing visual style, assets, mechanics, and UI design. Do not redesign the entire game to accommodate the tutorial.
+
+## 3. Step-by-Step Guided Gameplay
+
+The tutorial should introduce one mechanic at a time.
+
+For example:
+
+**STEP 1: Understanding the Battle Screen**
+- Highlight the player's health.
+- Explain what happens when health reaches zero.
+- Highlight the opponent's health.
+- Explain the available resources.
+- Let the player click each highlighted area to continue.
+
+**STEP 2: Understanding Your Deck**
+- Highlight the player's cards.
+- Explain what each card does.
+- Show its cost, damage, defense, or special ability.
+- Allow the player to click a card to inspect it.
+
+**STEP 3: Selecting Your First Card**
+- Highlight a playable card from the player's actual deck.
+- Explain why it can be used.
+- Ask the player to click the card.
+- Visually show the card being selected.
+
+**STEP 4: Performing an Action**
+- Guide the player to select a target.
+- Explain how targeting works.
+- Allow the player to click the opponent or appropriate target.
+- Show the action animation and resulting damage or effect.
+
+**STEP 5: Understanding the Opponent's Turn**
+- Explain how the opponent responds.
+- Show the enemy performing an action.
+- Explain how the player's health or resources change.
+
+**STEP 6: Defense and Strategy**
+- Introduce defensive cards, healing, blocking, or other defensive mechanics that actually exist in the game.
+- Let the player perform a defensive action.
+- Explain when and why it is useful.
+
+**STEP 7: Complete a Beginner Battle**
+- Allow the player to make decisions using their actual deck.
+- Guide them without automatically performing every action.
+- Let them experience at least one complete player turn and opponent turn.
+- Allow them to win the tutorial battle through their own actions.
+
+## 4. Interactive Tutorial Instructions
+
+Create a guided instruction system that:
+- Highlights the exact button, card, or area the player needs to click.
+- Uses arrows, glowing outlines, or visual indicators.
+- Displays short explanations in a dialogue box.
+- Waits for the player to complete the required action before advancing.
+- Prevents accidental clicks on unrelated actions during required tutorial steps.
+- Explains mistakes in a friendly way.
+- Provides a hint if the player gets stuck.
+- Allows players to review previous instructions.
+
+Do not advance the tutorial simply because the player clicked somewhere on the screen. Verify that the correct game action was performed.
+
+## 5. Make the Tutorial Adapt to Different Decks
+
+The tutorial must be dynamic.
+
+For example:
+- If the player has an offensive deck, teach attacking and damage management.
+- If the player has a defensive deck, teach blocking and surviving enemy turns.
+- If the player has a healing deck, teach recovery and resource management.
+- If the player has special ability cards, demonstrate how those abilities work.
+
+These are examples only. Use the actual mechanics implemented in the game.
+
+## 6. Tutorial Completion and Account Progress
+
+When the player completes the tutorial:
+- Display a congratulations screen.
+- Explain that they have completed their first battle.
+- Save their tutorial completion status to their account.
+- Give them the option to enter normal gameplay.
+- Allow them to replay the tutorial from the main menu.
+- Do not make players repeat the tutorial every time they log in.
+
+## 7. Technical Requirements
+
+Before implementing anything, inspect the existing game architecture and understand how account creation, deck selection, card data, combat, and player progression currently work.
+
+Important:
+- Reuse existing battle mechanics wherever possible.
+- Do not create a separate combat system that behaves differently from the real game.
+- Do not break existing account creation, login, deck selection, or multiplayer functionality.
+- Keep tutorial progress synchronized with the player's account.
+- Make all tutorial actions functional, not just visual demonstrations.
+- Ensure the interface works with mouse clicks and is responsive to different screen sizes.
+
+## 8. Final Development Goal
+
+I want a playable tutorial battle that feels like the actual game.
+
+A brand-new player should be able to enter the tutorial without knowing anything about the game, follow the visual instructions, click through the actions themselves, learn how their selected deck works, and finish their first battle with a clear understanding of the basic gameplay.
+
+**Build the actual working tutorial mode, not just a mockup or a design preview.**
+
+Before finishing, test the entire tutorial from account creation through tutorial completion using multiple starting deck types. Identify and fix any broken interactions, incorrect deck references, or progression issues.
