@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" style="background-color:#0f0d22;color:#f1f5f9;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Legends of Equestria</title>
+    <meta name="description" content="A mobile-first collectible card game RPG inspired by the My Little Pony Kayou Trading Card Game and the world of Equestria." />
+    <meta property="og:title" content="Legends of Equestria" />
+    <meta property="og:description" content="A mobile-first collectible card game RPG inspired by the My Little Pony Kayou Trading Card Game and the world of Equestria." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#14112b" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="EquestriaTCG" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
+    <link rel="dns-prefetch" href="https://raw.githubusercontent.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body
+    style="background-color:#0f0d22;color:#f1f5f9;margin:0;min-height:100vh;"
+    class="bg-[#0f0d22] text-slate-100 antialiased selection:bg-amber-400/30 selection:text-amber-100"
+  >
+    <div id="root">
+      <div
+        id="loe-boot-splash"
+        style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;background:#0f0d22;color:#f1f5f9;"
+      >
+        <div
+          style="width:40px;height:40px;border-radius:9999px;border:4px solid #fbbf24;border-top-color:transparent;animation:loeBootSpin 0.9s linear infinite;"
+        ></div>
+        <p style="margin-top:16px;font-size:16px;font-weight:600;color:#fde68a;">
+          Loading Legends of Equestria...
+        </p>
+      </div>
+      <style>
+        @keyframes loeBootSpin { to { transform: rotate(360deg); } }
+      </style>
+    </div>
+    <script>
+      (function () {
+        var shown = false;
+        function showBootRecovery(reason) {
+          if (shown || window.__LOE_APP_MOUNTED__) return;
+          shown = true;
+          var root = document.getElementById('root');
+          if (!root) return;
+          root.textContent = '';
+          var wrap = document.createElement('div');
+          wrap.style.cssText = 'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0f0d22;color:#f1f5f9;font-family:system-ui,-apple-system,sans-serif;';
+          var card = document.createElement('div');
+          card.style.cssText = 'max-width:420px;width:100%;border-radius:16px;border:1px solid rgba(251,191,36,0.35);background:#171436;padding:24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.45);';
+          var h = document.createElement('h2');
+          h.textContent = 'Legends of Equestria — Startup Recovery';
+          h.style.cssText = 'margin:0 0 8px;font-size:18px;font-weight:700;color:#fde68a;';
+          var p = document.createElement('p');
+          p.textContent = 'The game client hit a loading issue (often caused by a stale browser cache). Your saved progress is safe.';
+          p.style.cssText = 'margin:0 0 12px;font-size:13px;line-height:1.5;color:#cbd5e1;';
+          card.appendChild(h);
+          card.appendChild(p);
+          if (reason) {
+            var code = document.createElement('div');
+            code.textContent = String(reason).slice(0, 220);
+            code.style.cssText = 'margin:0 0 16px;padding:8px 10px;border-radius:8px;background:rgba(2,6,23,0.7);border:1px solid rgba(255,255,255,0.1);font-size:11px;color:#fda4af;word-break:break-word;';
+            card.appendChild(code);
+          }
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = 'Clear Cache & Reload Game';
+          btn.style.cssText = 'cursor:pointer;border:none;border-radius:12px;background:#f59e0b;color:#0f172a;font-weight:700;font-size:13px;padding:10px 18px;';
+          btn.onclick = function () {
+            btn.disabled = true;
+            btn.textContent = 'Refreshing...';
+            var done = function () { window.location.reload(); };
+            try {
+              var tasks = [];
+              if ('serviceWorker' in navigator) {
+                tasks.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+                  return Promise.all(regs.map(function (r) { return r.unregister(); }));
+                }));
+              }
+              if ('caches' in window) {
+                tasks.push(caches.keys().then(function (keys) {
+                  return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+                }));
+              }
+              Promise.all(tasks).then(done, done);
+            } catch (e) {
+              done();
+            }
+          };
+          card.appendChild(btn);
+          wrap.appendChild(card);
+          root.appendChild(wrap);
+        }
+        window.addEventListener('error', function (ev) {
+          if (window.__LOE_APP_MOUNTED__) return;
+          var msg = (ev && ev.message) || '';
+          if (/ResizeObserver|WebSocket/i.test(msg)) return;
+          if (msg) showBootRecovery(msg);
+        });
+        window.addEventListener('unhandledrejection', function (ev) {
+          if (window.__LOE_APP_MOUNTED__) return;
+          var r = ev && ev.reason;
+          var msg = r && r.message ? r.message : String(r || '');
+          if (/AbortError|WebSocket/i.test(msg)) return;
+          if (msg) showBootRecovery(msg);
+        });
+        setTimeout(function () {
+          if (!window.__LOE_APP_MOUNTED__) {
+            showBootRecovery('Startup timed out before the game finished loading.');
+          }
+        }, 15000);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

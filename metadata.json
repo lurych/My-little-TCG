@@ -1,0 +1,6 @@
+{
+  "name": "Legends of Equestria",
+  "description": "A mobile-first collectible card game RPG inspired by the My Little Pony Kayou Trading Card Game and the world of Equestria.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

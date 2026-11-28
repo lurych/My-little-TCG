@@ -1,0 +1,247 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Global Hardened Primitives
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // Trusted RBAC lookup + verified owner email bootstrap (strictly requiring email_verified == true)
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'lukerych@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // =========================================================================
+    // Validation Blueprints (Anti-Update-Gap: invoked on both create & update)
+    // All static checks execute before any relational DB reads.
+    // =========================================================================
+    function isValidUserPublicProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'avatarName', 'ponyType', 'level', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'avatarName', 'ponyType', 'level', 'activeTitle', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 48
+        && data.avatarName is string
+        && data.avatarName.size() >= 1
+        && data.avatarName.size() <= 48
+        && data.ponyType is string
+        && data.ponyType.size() >= 1
+        && data.ponyType.size() <= 24
+        && data.ponyType in ['Earth Pony', 'Pegasus', 'Unicorn', 'Alicorn']
+        && data.level is number
+        && data.level >= 1
+        && data.level <= 999
+        && (!('activeTitle' in data) || (data.activeTitle is string && data.activeTitle.size() <= 64))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (data.uid == request.auth.uid || isAdmin());
+    }
+
+    function isValidUserPrivateAccount(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'photoUrl', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 512))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (data.uid == request.auth.uid || isAdmin());
+    }
+
+    function isValidPlayerCloudSave(data, userId, saveSlotId) {
+      return data.keys().hasAll(['uid', 'slotId', 'schemaVersion', 'clientUpdatedAt', 'saveData', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'slotId', 'schemaVersion', 'clientUpdatedAt', 'saveData', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.slotId is string
+        && data.slotId.size() >= 1
+        && data.slotId.size() <= 32
+        && data.slotId == saveSlotId
+        && data.slotId in ['primary']
+        && data.schemaVersion is int
+        && data.schemaVersion >= 1
+        && data.schemaVersion <= 99
+        && data.clientUpdatedAt is int
+        && data.clientUpdatedAt >= 0
+        && data.saveData is map
+        && data.saveData.keys().size() >= 1
+        && data.saveData.keys().size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (data.uid == request.auth.uid || isAdmin());
+    }
+
+    // Master Gate helper verifying parent /users/{userId} exists and matches userId
+    function parentUserExistsAndMatches(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId))
+        && get(/databases/$(database)/documents/users/$(userId)).data.uid == userId;
+    }
+
+    // =========================================================================
+    // Collection: /admins/{adminId} (Trusted RBAC Registry — Client Read-Own Only)
+    // =========================================================================
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // =========================================================================
+    // Collection: /users/{userId} (Public-Safe Profile — Zero PII)
+    // =========================================================================
+    match /users/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserPublicProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isOwner(userId) || isAdmin());
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserPublicProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarName', 'ponyType', 'level', 'activeTitle', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+
+      // =======================================================================
+      // Subcollection: /users/{userId}/private/{docId} (Strict PII Isolation)
+      // =======================================================================
+      match /private/{docId} {
+        allow get: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'account'
+          && (isOwner(userId) || isAdmin())
+          && parentUserExistsAndMatches(userId);
+
+        allow list: if false;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'account'
+          && isValidUserPrivateAccount(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (isOwner(userId) || isAdmin())
+          && parentUserExistsAndMatches(userId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'account'
+          && isValidUserPrivateAccount(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin() ||
+            (
+              isOwner(userId)
+              && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'photoUrl', 'updatedAt'])
+            )
+          )
+          && parentUserExistsAndMatches(userId);
+
+        allow delete: if isAdmin() && isValidId(userId) && isValidId(docId);
+      }
+
+      // =======================================================================
+      // Subcollection: /users/{userId}/saves/{saveSlotId} (Cloud Game Saves)
+      // =======================================================================
+      match /saves/{saveSlotId} {
+        allow get: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(saveSlotId)
+          && saveSlotId == 'primary'
+          && (isOwner(userId) || isAdmin())
+          && parentUserExistsAndMatches(userId);
+
+        allow list: if isVerifiedUser()
+          && (resource.data.uid == request.auth.uid || isAdmin());
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(saveSlotId)
+          && saveSlotId == 'primary'
+          && isValidPlayerCloudSave(incoming(), userId, saveSlotId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (isOwner(userId) || isAdmin())
+          && parentUserExistsAndMatches(userId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(saveSlotId)
+          && saveSlotId == 'primary'
+          && isValidPlayerCloudSave(incoming(), userId, saveSlotId)
+          && incoming().uid == existing().uid
+          && incoming().slotId == existing().slotId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin() ||
+            (
+              isOwner(userId)
+              && incoming().diff(existing()).affectedKeys().hasOnly(['schemaVersion', 'clientUpdatedAt', 'saveData', 'updatedAt'])
+            )
+          )
+          && parentUserExistsAndMatches(userId);
+
+        allow delete: if isAdmin() && isValidId(userId) && isValidId(saveSlotId);
+      }
+    }
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Public-safe Equestria duelist identity document stored under /users/{userId}. Contains zero PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name shown in profile and cloud sync status.",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "avatarName": {
+          "type": "string",
+          "description": "In-game pony character name.",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "ponyType": {
+          "type": "string",
+          "description": "Selected pony tribe.",
+          "enum": ["Earth Pony", "Pegasus", "Unicorn", "Alicorn"]
+        },
+        "level": {
+          "type": "number",
+          "description": "Current RPG level (1 to 999)."
+        },
+        "activeTitle": {
+          "type": "string",
+          "description": "Equipped profile title.",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile update."
+        }
+      },
+      "required": ["uid", "displayName", "avatarName", "ponyType", "level", "createdAt", "updatedAt"]
+    },
+    "UserPrivateAccount": {
+      "title": "UserPrivateAccount",
+      "description": "Owner-isolated private account document holding PII (email, photoUrl) separated from public user data.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address (strictly owner/admin readable).",
+          "maxLength": 254
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional OAuth profile photo URL.",
+          "maxLength": 512
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when private account record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest private account update."
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "PlayerCloudSave": {
+      "title": "PlayerCloudSave",
+      "description": "Persistent cloud save document storing the player's Legends of Equestria save data as native Firestore maps and lists.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the save owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slotId": {
+          "type": "string",
+          "description": "Save slot identifier.",
+          "enum": ["primary"]
+        },
+        "schemaVersion": {
+          "type": "number",
+          "description": "PlayerSaveState schema version integer (1 to 99)."
+        },
+        "clientUpdatedAt": {
+          "type": "number",
+          "description": "Monotonic client save timestamp in epoch milliseconds."
+        },
+        "saveData": {
+          "type": "object",
+          "description": "Native Firestore map representing the validated PlayerSaveState."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the cloud save slot was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest cloud save sync."
+        }
+      },
+      "required": ["uid", "slotId", "schemaVersion", "clientUpdatedAt", "saveData", "createdAt", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Trusted server-managed administrator allowlist document keyed by UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Admin user UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Public-safe player profile summary (no PII). Owner and admins can read/write."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateAccount" },
+      "description": "Owner-only PII isolation subcollection storing email and photoUrl under docId 'account'."
+    },
+    "/users/{userId}/saves/{saveSlotId}": {
+      "schema": { "$ref": "#/entities/PlayerCloudSave" },
+      "description": "Owner-only cloud game saves synchronized across devices under slot 'primary'."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Immutable client-denied admin membership documents used for RBAC verification."
+    }
+  }
+}
