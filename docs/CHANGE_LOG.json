@@ -1,0 +1,144 @@
+[
+  {
+    "id": "chg-1795464175166-91f618",
+    "timestamp": 1795464175166,
+    "versionLabel": "v7",
+    "taskDescription": "Cosmetic Display, Inventory Organization & Equipment Audit",
+    "filesModified": [],
+    "systemsAffected": [
+      "Cosmetics",
+      "Profile Customization",
+      "Playmats",
+      "Card Sleeves",
+      "Developer CMS"
+    ],
+    "newFunctionality": [],
+    "existingFunctionalityChanged": [],
+    "databaseMigrations": [
+      "None"
+    ],
+    "assetsAddedOrReplaced": [],
+    "testsPerformed": [],
+    "testResults": {
+      "passed": 0,
+      "total": 0,
+      "summary": ""
+    },
+    "checkpointBeforeId": null,
+    "checkpointAfterId": "chk-v007-1795464174536-559cc9",
+    "gitCommitHash": "5cf5aa312883b826d0989b2db1e1f46905ffa433",
+    "status": "completed",
+    "actor": "CLI Developer"
+  },
+  {
+    "id": "chg-1795458197749-bd4d72",
+    "timestamp": 1795458197749,
+    "versionLabel": "v5",
+    "taskDescription": "Pre-Publish Audit, Security Hardening & 83/83 QA Verified",
+    "filesModified": [],
+    "systemsAffected": [
+      "Authentication & Sessions",
+      "Multiplayer Security",
+      "Production Caching",
+      "QA Regression Suite"
+    ],
+    "newFunctionality": [],
+    "existingFunctionalityChanged": [],
+    "databaseMigrations": [
+      "None"
+    ],
+    "assetsAddedOrReplaced": [],
+    "testsPerformed": [],
+    "testResults": {
+      "passed": 0,
+      "total": 0,
+      "summary": ""
+    },
+    "checkpointBeforeId": null,
+    "checkpointAfterId": "chk-v005-1795458197235-c24288",
+    "gitCommitHash": "babb858ca364fd0c40d0707b809db8fd9e75fccd",
+    "status": "completed",
+    "actor": "CLI Developer"
+  },
+  {
+    "id": "chg-1795455533776-27b638",
+    "timestamp": 1795455533776,
+    "versionLabel": "v2",
+    "taskDescription": "Verified Git + Snapshot Authoritative Baseline (Phases 1-17, 82/82 tests passing)",
+    "filesModified": [],
+    "systemsAffected": [
+      "Project Preservation & Version Control",
+      "Battlefield Lane System",
+      "World Map",
+      "Playmats",
+      "Shared Artwork",
+      "TCG Rules Engine",
+      "Multiplayer Server",
+      "Developer CMS"
+    ],
+    "newFunctionality": [
+      "Real Git commit + tag checkpoints alongside SHA-256 content-addressed snapshots"
+    ],
+    "existingFunctionalityChanged": [],
+    "databaseMigrations": [
+      "None"
+    ],
+    "assetsAddedOrReplaced": [],
+    "testsPerformed": [
+      "82/82 regression suite + checkpoint integrity verification"
+    ],
+    "testResults": {
+      "passed": 82,
+      "total": 82,
+      "summary": "82/82 automated tests passed"
+    },
+    "checkpointBeforeId": null,
+    "checkpointAfterId": "chk-v002-1795455532184-1a1525",
+    "gitCommitHash": "2e9449509ffa81f12468330d94c682b6d10ae89b",
+    "status": "completed",
+    "actor": "CLI Developer"
+  },
+  {
+    "id": "chg-1795455483270-f7caf8",
+    "timestamp": 1795455483270,
+    "versionLabel": "v1",
+    "taskDescription": "Authoritative Legends of Equestria Baseline (Phases 1-17, 82/82 tests passing)",
+    "filesModified": [],
+    "systemsAffected": [
+      "Project Preservation & Version Control",
+      "Battlefield Lane System",
+      "World Map",
+      "Playmats",
+      "Shared Artwork",
+      "TCG Rules Engine",
+      "Multiplayer Server",
+      "Developer CMS"
+    ],
+    "newFunctionality": [
+      "Dual-layer Git + SHA-256 checkpoints",
+      "Permanent Development Rulebook",
+      "Structured Project Inventory",
+      "Change Log",
+      "Separate DB & Asset Backups",
+      "Safe Source Restore UI"
+    ],
+    "existingFunctionalityChanged": [],
+    "databaseMigrations": [
+      "None"
+    ],
+    "assetsAddedOrReplaced": [],
+    "testsPerformed": [
+      "Full 82-test regression suite + TypeScript lint + Vite build"
+    ],
+    "testResults": {
+      "passed": 82,
+      "total": 82,
+      "summary": "82/82 automated tests passed"
+    },
+    "checkpointBeforeId": null,
+    "checkpointAfterId": "chk-v001-1795455482110-8b66a7",
+    "gitCommitHash": null,
+    "status": "completed",
+    "actor": "CLI Developer"
+  }
+]
